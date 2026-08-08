@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Threat intelligence utility</p>
+  <h1>Find the signal in your logs.</h1>
+  <p class="lede">Upload a text or log file to identify network, identity, and cryptographic indicators in seconds.</p>
+</section>
+
+<section class="upload-card" aria-labelledby="upload-title">
+  <div>
+    <h2 id="upload-title">Analyze a file</h2>
+    <p>UTF-8 text · .txt or .log · 5 MB maximum</p>
+  </div>
+  <form class="upload-form" action="{{ url_for('extract') }}" method="post" enctype="multipart/form-data">
+    <label class="file-field">
+      <span class="file-icon" aria-hidden="true">↥</span>
+      <span><strong>Select a file</strong><small>Choose from your device</small></span>
+      <input type="file" name="file" accept=".txt,.log,text/plain" required>
+    </label>
+    <button class="primary-button" type="submit">Extract IOCs</button>
+  </form>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+</section>
+
+{% if findings is not none %}
+<section class="results" aria-labelledby="results-title">
+  <div class="results-header">
+    <div>
+      <p class="eyebrow">Analysis complete</p>
+      <h2 id="results-title">{{ total }} IOC{% if total != 1 %}s{% endif %} found</h2>
+      <p class="filename">{{ filename }}</p>
+    </div>
+    <form action="{{ url_for('export') }}" method="post">
+      <input type="hidden" name="findings" value="{{ findings_json }}">
+      <button class="secondary-button" type="submit">↓ Export JSON</button>
+    </form>
+  </div>
+
+  <div class="summary-grid" aria-label="IOC summary">
+    {% for category, values in findings.items() %}
+    <article class="summary-item">
+      <span>{{ category }}</span><strong>{{ values|length }}</strong>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="finding-groups">
+    {% for category, values in findings.items() %}
+    <details class="finding-card" {% if values %}open{% endif %}>
+      <summary>
+        <span>{{ category }}</span>
+        <span class="count">{{ values|length }}</span>
+      </summary>
+      {% if values %}
+      <ul>
+        {% for value in values %}<li><code>{{ value }}</code></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">No {{ category|lower }} detected.</p>
+      {% endif %}
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

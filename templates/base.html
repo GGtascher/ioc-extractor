@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Extract common indicators of compromise from text and log files.">
+  <title>{% block title %}IOC Extractor{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="IOC Extractor home">
+      <span class="brand-mark" aria-hidden="true">IO</span>
+      <span>IOC Extractor</span>
+    </a>
+    <span class="status"><span class="status-dot"></span>Local analysis</span>
+  </header>
+
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>Files are processed in memory and are never stored.</footer>
+</body>
+</html>
